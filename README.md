@@ -1,6 +1,6 @@
-# E-Commerce Application
+# DigiKart - E-Commerce Application
 
-A full-stack e-commerce application with a FastAPI backend and React frontend, featuring product management, shopping cart functionality, and checkout capabilities.
+A full-stack e-commerce application with a FastAPI backend and React frontend, featuring product management, shopping cart functionality, and checkout capabilities. DigiKart provides a modern, intuitive shopping experience with "The Digital Way to Shop Smarter."
 
 ## Features
 
@@ -16,13 +16,16 @@ A full-stack e-commerce application with a FastAPI backend and React frontend, f
 - ✅ **Unit Tests**: Comprehensive test suite with pytest
 
 ### Frontend (React)
-- 🎨 **Modern UI**: Clean and responsive design
+- 🎨 **Modern UI**: Clean and responsive design with DigiKart branding
 - 📱 **Mobile Friendly**: Responsive layout for all devices
-- 🛍️ **Product Catalog**: Browse and view products
-- 🛒 **Shopping Cart**: Real-time cart management
-- 💰 **Checkout**: Simple checkout process
+- 🛍️ **Product Catalog**: Browse 20 pre-seeded products with images
+- 🛒 **Shopping Cart**: Dedicated cart page with real-time management
+- 🔄 **React Router**: Seamless navigation between products and cart pages
+- 💰 **Checkout**: Simple checkout process with order summary
 - ⚡ **Real-time Updates**: Instant feedback on actions
 - 🎯 **Admin Features**: Add new products directly from UI
+- 🖼️ **Product Images**: High-quality images from Unsplash
+- 🔢 **Quantity Selector**: Adjust quantities before adding to cart
 
 ### Infrastructure
 - 🐳 **Docker Support**: Multi-container setup with Docker Compose
@@ -40,6 +43,7 @@ A full-stack e-commerce application with a FastAPI backend and React frontend, f
 
 ### Frontend
 - **Framework**: React 18.2.0
+- **Routing**: React Router DOM 6.20.0
 - **HTTP Client**: Axios 1.6.0
 - **Build Tool**: React Scripts 5.0.1
 - **Web Server**: Nginx (Alpine)
@@ -47,40 +51,6 @@ A full-stack e-commerce application with a FastAPI backend and React frontend, f
 ### Infrastructure
 - **Containerization**: Docker & Docker Compose
 - **Reverse Proxy**: Nginx
-
-## Project Structure
-
-```
-ecommerce/
-├── app/                     # Backend application
-│   ├── __init__.py          # Application package
-│   ├── main.py              # FastAPI application and endpoints
-│   ├── database.py          # Database configuration
-│   ├── models.py            # SQLAlchemy models
-│   └── schemas.py           # Pydantic schemas
-├── frontend/                # Frontend application
-│   ├── public/              # Static files
-│   │   └── index.html       # HTML template
-│   ├── src/                 # React source code
-│   │   ├── App.js           # Main React component
-│   │   ├── App.css          # Application styles
-│   │   ├── index.js         # React entry point
-│   │   └── index.css        # Global styles
-│   ├── Dockerfile           # Frontend Docker image
-│   ├── nginx.conf           # Nginx configuration
-│   ├── package.json         # Node dependencies
-│   └── .dockerignore        # Docker ignore file
-├── tests/                   # Backend tests
-│   ├── __init__.py          # Tests package
-│   └── test_main.py         # Unit tests
-├── .dockerignore            # Docker ignore file
-├── .gitignore               # Git ignore file
-├── docker-compose.yml       # Multi-container configuration
-├── Dockerfile               # Backend Docker image
-├── pytest.ini               # Pytest configuration
-├── requirements.txt         # Python dependencies
-└── README.md                # This file
-```
 
 ## Installation
 
@@ -189,11 +159,27 @@ ecommerce/
 ### Frontend Features
 
 The React frontend provides:
-- **Product Catalog**: View all available products
-- **Add Products**: Admin interface to add new products
-- **Shopping Cart**: Add items and view cart summary
+
+#### Products Page (/)
+- **Product Catalog**: Browse 20 pre-seeded products with high-quality images
+- **Add New Products**: Admin interface to add products with image URLs
+- **Quantity Selector**: Choose quantity before adding to cart
+- **Cart Summary**: View cart items and total in header
+- **Clickable Logo**: Navigate home by clicking DigiKart logo
+- **Responsive Grid**: 3-column layout on desktop, adaptive on mobile
+
+#### Cart Page (/cart)
+- **Cart Management**: View all cart items with images
+- **Quantity Controls**: Increase/decrease item quantities
+- **Remove Items**: Delete items from cart
+- **Order Summary**: View itemized totals
 - **Checkout**: Complete purchase with one click
-- **Real-time Updates**: Instant feedback on all actions
+- **Continue Shopping**: Easy navigation back to products
+
+#### Navigation
+- **React Router**: Client-side routing for seamless page transitions
+- **Clickable Cart**: Click cart summary in header to view cart
+- **Clickable Logo**: Click DigiKart logo to return to products
 
 ### Backend API Endpoints
 
@@ -378,6 +364,7 @@ The application uses SQLite as the database, which creates a file named `ecommer
    - `description`: Product description
    - `price`: Product price
    - `stock`: Available quantity
+   - `image_url`: Product image URL (optional)
    - `created_at`: Creation timestamp
 
 2. **cart_items**
@@ -391,6 +378,16 @@ The application uses SQLite as the database, which creates a file named `ecommer
    - `total_amount`: Order total
    - `status`: Order status
    - `created_at`: Creation timestamp
+
+### Database Seeding
+
+The application automatically seeds the database with 20 sample products on first startup:
+- Electronics (Laptop, Monitor, Webcam, etc.)
+- Accessories (Mouse, Keyboard, Headphones, etc.)
+- Cables and Adapters (USB-C Hub, HDMI Cable, etc.)
+- Office Supplies (Desk Lamp, Phone Stand, etc.)
+
+All products include high-quality images from Unsplash.
 
 ## Logging
 
@@ -494,5 +491,6 @@ Built with:
 
 ---
 
-**Version**: 1.0.0  
-**Last Updated**: 2024
+**Version**: 2.0.0
+**Last Updated**: February 2026
+**Brand**: DigiKart - The Digital Way to Shop Smarter
