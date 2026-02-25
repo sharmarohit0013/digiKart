@@ -1,0 +1,65 @@
+name: CI Pipeline
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+  push:
+    branches: [ main, develop ]
+
+jobs:
+  test-and-build:
+    name: Test & Build
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    # Backend - Python
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install Python dependencies
+      run: |
+        pip install -r requirements.txt
+        pip install flake8 pytest pytest-cov
+
+    - name: Lint Python code
+      run: flake8 app/ tests/ --max-line-length=120 --extend-ignore=E203,W503
+
+    - name: Run Python tests
+      run: pytest tests/ -v --cov=app
+
+    # Frontend - React
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+
+    - name: Install Node dependencies
+      working-directory: ./frontend
+      run: npm ci
+
+    - name: Build frontend
+      working-directory: ./frontend
+      run: npm run build
+
+    # Docker Build
+    - name: Build Docker images
+      run: docker-compose build
+
+    - name: Start services
+      run: |
+        docker-compose up -d
+        sleep 10
+
+    - name: Test API health
+      run: curl -f http://localhost:8000/health || exit 1
+
+    - name: Cleanup
+      if: always()
+      run: docker-compose down -v
+
+
