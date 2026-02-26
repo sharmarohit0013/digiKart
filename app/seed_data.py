@@ -171,7 +171,7 @@ def seed_products(db: Session):
     for product_data in SAMPLE_PRODUCTS:
         product = Product(**product_data)
         db.add(product)
-    
+
     db.commit()
     logger.info(f"Successfully added {len(SAMPLE_PRODUCTS)} products to the database")
 
@@ -181,7 +181,7 @@ def main():
     try:
         # Initialize database
         init_db()
-        
+
         # Create database session
         db = SessionLocal()
         try:
@@ -189,7 +189,7 @@ def main():
             seed_products(db)
         finally:
             db.close()
-        
+
         logger.info("Database initialization completed successfully")
     except Exception as e:
         logger.error(f"Error during database initialization: {e}")
@@ -198,5 +198,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-

@@ -68,5 +68,3 @@ class CheckoutResponse(BaseModel):
 class ErrorResponse(BaseModel):
     """Schema for error response."""
     detail: str
-
-

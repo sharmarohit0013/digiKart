@@ -7,7 +7,7 @@ from sqlalchemy.orm import sessionmaker
 logger = logging.getLogger(__name__)
 
 # SQLite database URL
-SQLALCHEMY_DATABASE_URL = "sqlite:///./ecommerce.db"
+SQLALCHEMY_DATABASE_URL = "sqlite:///./digikart.db"
 
 # Create engine with check_same_thread=False for SQLite
 engine = create_engine(
@@ -42,5 +42,3 @@ def init_db():
     except Exception as e:
         logger.error(f"Error creating database tables: {e}")
         raise
-
-

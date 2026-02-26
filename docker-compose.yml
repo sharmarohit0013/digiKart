@@ -4,9 +4,9 @@ services:
   # Backend API
   api:
     build:
-      context: .
+      context: ./app
       dockerfile: Dockerfile
-    container_name: ecommerce-api
+    container_name: digikart-api
     ports:
       - "8000:8000"
     volumes:
@@ -21,14 +21,14 @@ services:
       retries: 3
       start_period: 40s
     networks:
-      - ecommerce-network
+      - digikart-network
 
   # Frontend React App
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: ecommerce-frontend
+    container_name: digikart-frontend
     ports:
       - "3000:80"
     environment:
@@ -37,10 +37,10 @@ services:
       - api
     restart: unless-stopped
     networks:
-      - ecommerce-network
+      - digikart-network
 
 networks:
-  ecommerce-network:
+  digikart-network:
     driver: bridge
 
 

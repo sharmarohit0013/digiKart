@@ -14,8 +14,7 @@ from app.schemas import (
     CartItemCreate,
     CartItemResponse,
     CartResponse,
-    CheckoutResponse,
-    ErrorResponse
+    CheckoutResponse
 )
 
 # Configure logging
@@ -27,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 # Create FastAPI app
 app = FastAPI(
-    title="E-Commerce API",
+    title="DigiKart API",
     description="A simple e-commerce API with product, cart, and checkout functionality",
     version="1.0.0"
 )
@@ -67,7 +66,7 @@ async def global_exception_handler(request, exc):
 async def root():
     """Root endpoint."""
     return {
-        "message": "Welcome to E-Commerce API",
+        "message": "Welcome to DigiKart API",
         "docs": "/docs",
         "version": "1.0.0"
     }
@@ -177,7 +176,7 @@ async def add_to_cart(
     """Add an item to the cart."""
     try:
         logger.info(f"Adding item to cart: product_id={cart_item.product_id}, quantity={cart_item.quantity}")
-        
+
         # Check if product exists
         product = db.query(Product).filter(Product.id == cart_item.product_id).first()
         if not product:
@@ -186,7 +185,7 @@ async def add_to_cart(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Product with ID {cart_item.product_id} not found"
             )
-        
+
         # Check stock availability
         if product.stock < cart_item.quantity:
             logger.warning(f"Insufficient stock for product ID {cart_item.product_id}")
@@ -194,12 +193,12 @@ async def add_to_cart(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Insufficient stock. Available: {product.stock}"
             )
-        
+
         # Check if item already in cart
         existing_item = db.query(CartItem).filter(
             CartItem.product_id == cart_item.product_id
         ).first()
-        
+
         if existing_item:
             # Update quantity
             existing_item.quantity += cart_item.quantity
@@ -236,13 +235,13 @@ async def view_cart(db: Session = Depends(get_db)):
     try:
         logger.info("Fetching cart items")
         cart_items = db.query(CartItem).all()
-        
+
         # Calculate totals
         total_items = sum(item.quantity for item in cart_items)
         subtotal = sum(item.quantity * item.product.price for item in cart_items)
-        
+
         logger.info(f"Cart retrieved: {len(cart_items)} unique items, {total_items} total items")
-        
+
         return {
             "items": cart_items,
             "total_items": total_items,
@@ -266,17 +265,17 @@ async def checkout(db: Session = Depends(get_db)):
     """Process checkout and create an order."""
     try:
         logger.info("Processing checkout")
-        
+
         # Get all cart items
         cart_items = db.query(CartItem).all()
-        
+
         if not cart_items:
             logger.warning("Checkout attempted with empty cart")
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Cart is empty"
             )
-        
+
         # Calculate total and validate stock
         total_amount = 0
         for item in cart_items:
@@ -288,26 +287,26 @@ async def checkout(db: Session = Depends(get_db)):
                     detail=f"Insufficient stock for {product.name}. Available: {product.stock}"
                 )
             total_amount += item.quantity * product.price
-        
+
         # Create order
         order = Order(total_amount=total_amount, status="completed")
         db.add(order)
-        
+
         # Update product stock
         for item in cart_items:
             product = item.product
             product.stock -= item.quantity
             logger.info(f"Updated stock for product ID {product.id}: {product.stock}")
-        
+
         # Clear cart
         for item in cart_items:
             db.delete(item)
-        
+
         db.commit()
         db.refresh(order)
-        
+
         logger.info(f"Checkout completed: Order ID {order.id}, Total: ${total_amount:.2f}")
-        
+
         return {
             "order_id": order.id,
             "total_amount": total_amount,
@@ -328,5 +327,3 @@ async def checkout(db: Session = Depends(get_db)):
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)
-
-
