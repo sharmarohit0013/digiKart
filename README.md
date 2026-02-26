@@ -67,7 +67,7 @@ A full-stack e-commerce application with a FastAPI backend and React frontend, f
 1. **Clone the repository**:
    ```bash
    git clone <repository-url>
-   cd ecommerce
+   cd digikart
    ```
 
 2. **Create a virtual environment**:
@@ -78,7 +78,7 @@ A full-stack e-commerce application with a FastAPI backend and React frontend, f
 
 3. **Install dependencies**:
    ```bash
-   pip install -r requirements.txt
+   pip install -r app/requirements.txt
    ```
 
 4. **Run the application**:
@@ -114,7 +114,7 @@ A full-stack e-commerce application with a FastAPI backend and React frontend, f
 
 1. **Navigate to project root**:
    ```bash
-   cd ecommerce
+   cd digikart
    ```
 
 2. **Create virtual environment**:
@@ -125,7 +125,7 @@ A full-stack e-commerce application with a FastAPI backend and React frontend, f
 
 3. **Install dependencies**:
    ```bash
-   pip install -r requirements.txt
+   pip install -r app/requirements.txt
    ```
 
 4. **Run the backend**:
@@ -336,13 +336,13 @@ curl -X POST "http://localhost:8000/checkout"
 pytest
 
 # Run with coverage
-pytest --cov=app tests/
+pytest --cov=app app/tests/
 
 # Run specific test file
-pytest tests/test_main.py -v
+pytest app/tests/test_main.py -v
 
 # Run specific test class
-pytest tests/test_main.py::TestProducts -v
+pytest app/tests/test_main.py::TestProducts -v
 ```
 
 ### Frontend Tests
@@ -354,7 +354,7 @@ npm test
 
 ## Database
 
-The application uses SQLite as the database, which creates a file named `ecommerce.db` in the project root directory. The database schema includes:
+The application uses SQLite as the database, which creates a file named `digikart.db` in the project root directory. The database schema includes:
 
 ### Tables
 
@@ -422,7 +422,7 @@ Example error response:
 1. Define models in `app/models.py`
 2. Create Pydantic schemas in `app/schemas.py`
 3. Implement endpoints in `app/main.py`
-4. Write tests in `tests/test_main.py`
+4. Write tests in `app/tests/test_main.py`
 
 ### Code Style
 
@@ -458,11 +458,11 @@ For production deployment, consider:
 
 2. **Database locked error**:
    - Ensure only one instance is running
-   - Delete `ecommerce.db` and restart
+   - Delete `digikart.db` and restart
 
 3. **Import errors**:
    - Ensure virtual environment is activated
-   - Reinstall dependencies: `pip install -r requirements.txt`
+   - Reinstall dependencies: `pip install -r app/requirements.txt`
 
 ## Contributing
 

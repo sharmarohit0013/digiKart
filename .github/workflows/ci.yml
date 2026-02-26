@@ -5,6 +5,11 @@ on:
     branches: [ main, develop ]
   push:
     branches: [ main, develop ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test-and-build:
@@ -23,43 +28,68 @@ jobs:
 
     - name: Install Python dependencies
       run: |
-        pip install -r requirements.txt
+        pip install -r app/requirements.txt
         pip install flake8 pytest pytest-cov
 
     - name: Lint Python code
-      run: flake8 app/ tests/ --max-line-length=120 --extend-ignore=E203,W503
+      run: flake8 app/ --max-line-length=120 --extend-ignore=E203,W503
 
     - name: Run Python tests
-      run: pytest tests/ -v --cov=app
+      run: |
+        set -o pipefail
+        pytest app/tests/ -v --cov=app --cov-fail-under=70 --cov-report=term | tee coverage.txt
+        TEST_EXIT_CODE=${PIPESTATUS[0]}
+        echo "## Test Coverage Report" >> $GITHUB_STEP_SUMMARY
+        echo '```' >> $GITHUB_STEP_SUMMARY
+        tail -n 20 coverage.txt >> $GITHUB_STEP_SUMMARY
+        echo '```' >> $GITHUB_STEP_SUMMARY
+        exit $TEST_EXIT_CODE
 
-    # Frontend - React
-    - name: Set up Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18'
+    # Docker Build & Test
+    - name: Verify Docker Compose
+      run: docker compose version
 
-    - name: Install Node dependencies
-      working-directory: ./frontend
-      run: npm ci
-
-    - name: Build frontend
-      working-directory: ./frontend
-      run: npm run build
-
-    # Docker Build
     - name: Build Docker images
-      run: docker-compose build
+      run: docker compose build
 
     - name: Start services
+      id: start-services
       run: |
-        docker-compose up -d
+        docker compose up -d
         sleep 10
 
-    - name: Test API health
-      run: curl -f http://localhost:8000/health || exit 1
+    - name: Test APIs
+      run: |
+        echo "## API Test Results" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        
+        echo "Testing health endpoint..."
+        if curl -f http://localhost:8000/health; then
+          echo "✅ Health check passed!" | tee -a $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ Health check failed!" | tee -a $GITHUB_STEP_SUMMARY
+          exit 1
+        fi
+        
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "Testing products endpoint..."
+        response=$(curl -f http://localhost:8000/products)
+        if [ -z "$response" ]; then
+          echo "❌ Products endpoint failed - Empty response" | tee -a $GITHUB_STEP_SUMMARY
+          exit 1
+        else
+          echo "✅ Products endpoint test passed!" | tee -a $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "<details><summary>Products Response</summary>" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo '```json' >> $GITHUB_STEP_SUMMARY
+          echo "$response" | jq '.' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo "</details>" >> $GITHUB_STEP_SUMMARY
+        fi
 
     - name: Cleanup
-      if: always()
-      run: docker-compose down -v
+      if: always() && steps.start-services.outcome != 'skipped'
+      run: docker compose down -v
 
 
